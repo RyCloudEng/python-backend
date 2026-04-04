@@ -1,0 +1,38 @@
+name: Docker Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+  
+    steps:
+      - name: copy files from github to github hosted runner
+        uses: actions/checkout@v4
+      - name: copy files from github hosted runner to ec2 machine 
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          Key : ${{ secrets.EC2_SSH_KEY }}
+          port: ${{ secrets.PORT }}
+          source: "."
+          target: /home/ubuntu/python-backend
+      - name: Execute remote SSH commands using SSH key
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          port: ${{ secrets.PORT }}
+          script: |
+            cd /home/ubuntu/python-backend 
+            docker compose up -d
+          
+
+   
+      
